@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff4c7" />
+  <title>톡톡 OX 퀴즈</title>
+  <style>
+    :root { --ink:#34285b; --violet:#7056d9; --yellow:#ffc94a; --mint:#58d5b0; --pink:#ff7691; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif; background:linear-gradient(140deg,#fff4c7 0%,#ffe2e8 50%,#e6ddff 100%); }
+    button { font:inherit; cursor:pointer; }
+    .shell { width:min(100%,620px); min-height:100vh; margin:auto; padding:24px 20px 32px; display:flex; align-items:center; }
+    .card { position:relative; width:100%; overflow:hidden; padding:32px 24px; border:3px solid rgba(255,255,255,.8); border-radius:30px; background:rgba(255,253,247,.9); box-shadow:0 16px 0 rgba(112,86,217,.12),0 25px 50px rgba(92,64,159,.16); text-align:center; }
+    .card::before,.card::after { content:""; position:absolute; z-index:0; border-radius:50%; opacity:.55; }
+    .card::before { width:86px; height:86px; right:-30px; top:-28px; background:var(--yellow); }
+    .card::after { width:62px; height:62px; left:-22px; bottom:-24px; background:var(--mint); }
+    .content { position:relative; z-index:1; }
+    .hidden { display:none!important; }
+    .eyebrow { display:inline-block; margin-bottom:12px; padding:6px 12px; border-radius:999px; background:#eee9ff; color:var(--violet); font-size:.85rem; font-weight:800; }
+    h1 { margin:0; font-size:clamp(2rem,9vw,3rem); line-height:1.1; letter-spacing:-.07em; }
+    .intro { margin:18px auto 28px; font-size:1.05rem; line-height:1.65; }
+    .mascot { width:96px; height:96px; margin:0 auto 18px; display:grid; place-items:center; border:4px solid var(--ink); border-radius:45% 55% 52% 48%; background:var(--yellow); box-shadow:7px 7px 0 var(--pink); font-size:3.3rem; transform:rotate(-5deg); }
+    .primary,.next { width:100%; min-height:58px; border:0; border-radius:18px; background:var(--violet); color:#fff; box-shadow:0 5px 0 #4c38a0; font-size:1.15rem; font-weight:900; transition:transform .15s,box-shadow .15s; }
+    .primary:active,.next:active { transform:translateY(4px); box-shadow:0 1px 0 #4c38a0; }
+    .best { margin-top:20px; font-size:.95rem; font-weight:700; }.best strong { color:#e85576; }
+    .topline { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; font-weight:900; }.counter { color:var(--violet); }.score-pill { padding:7px 11px; border-radius:999px; background:#fff0a7; font-size:.88rem; }
+    .progress { height:10px; margin-bottom:28px; overflow:hidden; border-radius:999px; background:#eee9ff; }.progress>div { height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--mint),var(--violet)); transition:width .35s ease; }
+    .question { margin:0 auto 30px; font-size:clamp(1.45rem,6vw,2rem); line-height:1.48; letter-spacing:-.04em; word-break:keep-all; }
+    .answers { display:grid; grid-template-columns:1fr 1fr; gap:14px; }.answer { min-height:112px; border:3px solid var(--ink); border-radius:23px; color:var(--ink); font-size:2.35rem; font-weight:900; box-shadow:0 6px 0 var(--ink); }.answer:first-child { background:#ffd8e0; }.answer:last-child { background:#cdf6e7; }.answer:active:not(:disabled) { transform:translateY(5px); box-shadow:0 1px 0 var(--ink); }.answer:disabled { cursor:default; opacity:.55; }.answer.selected { outline:5px solid #fff; opacity:1; }.answer.correct { background:#83e5c9; opacity:1; }.answer.wrong { background:#ff9aad; opacity:1; }
+    .feedback { margin-top:22px; padding:18px; border-radius:18px; background:#f0edff; text-align:left; animation:pop .25s ease-out; }.feedback h2 { margin:0 0 7px; font-size:1.12rem; }.feedback p { margin:0; line-height:1.55; }.next { margin-top:16px; background:var(--pink); box-shadow:0 5px 0 #bd4661; }
+    .result-score { margin:12px 0 4px; font-size:clamp(4.5rem,25vw,7rem); font-weight:950; line-height:1; color:var(--violet); text-shadow:4px 4px 0 #dcd2ff; }.result-score span { font-size:1.6rem; color:var(--ink); text-shadow:none; }.result-copy { margin:16px auto 24px; line-height:1.6; }
+    @keyframes pop { from { transform:scale(.96); opacity:0; } to { transform:scale(1); opacity:1; } } @media (min-width:640px) { .shell{padding:40px 20px}.card{padding:44px} }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section id="start-screen" class="card"><div class="content"><div class="mascot" aria-hidden="true">✨</div><span class="eyebrow">친구와 함께 푸는</span><h1>톡톡 OX 퀴즈</h1><p class="intro">쉬운 일반상식 5문제!<br>맞히고 짧은 해설도 읽어 봐요.</p><button id="start-button" class="primary" type="button">퀴즈 시작하기</button><p class="best">내 최고 점수 <strong id="start-best">0</strong> / 5</p></div></section>
+    <section id="quiz-screen" class="card hidden" aria-live="polite"><div class="content"><div class="topline"><span id="counter" class="counter">1 / 5</span><span class="score-pill">점수 <span id="live-score">0</span></span></div><div class="progress" aria-hidden="true"><div id="progress-bar"></div></div><p id="question" class="question"></p><div class="answers"><button class="answer" type="button" data-answer="true" aria-label="O, 맞다">O</button><button class="answer" type="button" data-answer="false" aria-label="X, 틀리다">X</button></div><div id="feedback" class="feedback hidden"></div><button id="next-button" class="next hidden" type="button">다음 문제</button></div></section>
+    <section id="result-screen" class="card hidden"><div class="content"><div class="mascot" aria-hidden="true">🏆</div><span class="eyebrow">퀴즈 완료!</span><h1>오늘의 점수</h1><p class="result-score"><span id="final-score">0</span><span> / 5</span></p><p id="result-copy" class="result-copy"></p><p class="best">내 최고 점수 <strong id="result-best">0</strong> / 5</p><button id="restart-button" class="primary" type="button">새 문제로 다시 하기</button></div></section>
+  </main>
+  <script>
+    const questions=[
+      ["대한민국의 수도는 서울이다.",true,"맞아요! 대한민국의 수도는 서울입니다."],["지구는 태양 주위를 돈다.",true,"맞아요! 지구는 태양을 한 바퀴 도는 데 약 1년이 걸립니다."],["무지개는 보통 7가지 색으로 알려져 있다.",true,"맞아요! 빨주노초파남보, 7가지 색으로 기억해요."],["펭귄은 북극에 산다.",false,"틀렸어요! 펭귄은 주로 남극과 남반구에 살아요."],["1년은 12개월이다.",true,"맞아요! 한 해는 12개의 달로 이루어져 있어요."],["달은 스스로 빛을 낸다.",false,"틀렸어요! 달은 태양빛을 반사해서 밝게 보여요."],["사람의 몸에는 뼈가 200개보다 많다.",true,"맞아요! 어른의 몸에는 보통 206개의 뼈가 있어요."],["고래는 물고기이다.",false,"틀렸어요! 고래는 새끼에게 젖을 먹이는 포유류예요."],["한글을 만든 왕은 세종대왕이다.",true,"맞아요! 세종대왕은 백성이 쉽게 글을 쓰도록 한글을 만들었어요."],["토마토는 식물학적으로 과일에 속한다.",true,"맞아요! 씨가 있는 열매라 식물학에서는 과일로 분류해요."],["물은 섭씨 0도에서 얼기 시작한다.",true,"맞아요! 보통 물은 0℃에서 얼음으로 변하기 시작해요."],["치타는 육지 동물 중 가장 빠르다.",true,"맞아요! 치타는 짧은 거리에서 아주 빠르게 달려요."],["금은 자석에 잘 붙는다.",false,"틀렸어요! 금은 보통 자석에 붙지 않아요."],["올림픽은 2년에 한 번 열린다.",false,"틀렸어요! 여름 올림픽과 겨울 올림픽은 각각 4년마다 열려요."],["해바라기는 꽃이다.",true,"맞아요! 해바라기는 크고 노란 꽃을 피우는 식물이에요."],["세계에서 가장 큰 대양은 태평양이다.",true,"맞아요! 태평양은 지구에서 가장 넓은 대양이에요."],["거북이는 껍데기 밖으로 완전히 나올 수 있다.",false,"틀렸어요! 거북이의 껍데기는 몸의 일부라 완전히 벗을 수 없어요."],["물고기는 눈을 감고 잠을 잔다.",false,"틀렸어요! 대부분의 물고기는 눈꺼풀이 없어 눈을 뜬 채 쉬어요."],["나비는 곤충이다.",true,"맞아요! 나비는 다리가 여섯 개인 곤충이에요."],["지구에는 대륙이 7개 있다.",true,"맞아요! 보통 아시아, 유럽, 아프리카, 북아메리카, 남아메리카, 오세아니아, 남극을 말해요."]
+    ];
+    const total=5,key="toktok-ox-best-score",$=id=>document.getElementById(id),screens=[$("start-screen"),$("quiz-screen"),$("result-screen")];let set=[],current=0,score=0,answered=false;
+    const best=()=>Number(localStorage.getItem(key)||0),show=screen=>screens.forEach(item=>item.classList.toggle("hidden",item!==screen)),shuffle=items=>[...items].sort(()=>Math.random()-.5),updateBest=()=>$("start-best").textContent=best();
+    function start(){set=shuffle(questions).slice(0,total);current=0;score=0;show($("quiz-screen"));render()}
+    function render(){answered=false;const item=set[current];$("counter").textContent=`${current+1} / ${total}`;$("live-score").textContent=score;$("progress-bar").style.width=`${current/total*100}%`;$("question").textContent=item[0];$("feedback").classList.add("hidden");$("next-button").classList.add("hidden");document.querySelectorAll(".answer").forEach(b=>{b.disabled=false;b.className="answer"})}
+    function answer(event){if(answered)return;answered=true;const selected=event.currentTarget.dataset.answer==="true",item=set[current],correct=selected===item[1];if(correct)score++;$("live-score").textContent=score;document.querySelectorAll(".answer").forEach(b=>{const value=b.dataset.answer==="true";b.disabled=true;if(value===item[1])b.classList.add("correct");if(b===event.currentTarget&&!correct)b.classList.add("wrong");if(b===event.currentTarget)b.classList.add("selected")});$("feedback").innerHTML=`<h2>${correct?"정답이에요! 🎉":"아쉽지만 다시 기억해 봐요!"}</h2><p>${item[2]}</p>`;$("feedback").classList.remove("hidden");$("next-button").textContent=current===total-1?"결과 보기":"다음 문제";$("next-button").classList.remove("hidden")}
+    function next(){current++;if(current<total)render();else finish()}
+    function finish(){const high=Math.max(best(),score);localStorage.setItem(key,high);$("final-score").textContent=score;$("result-best").textContent=high;$("result-copy").textContent=score===5?"완벽해요! 일반상식 박사님이에요. 🌟":score>=3?"아주 잘했어요! 다음 판에서는 만점을 노려 봐요.":"재미있게 풀었어요! 해설을 보고 한 번 더 도전해 봐요.";updateBest();show($("result-screen"))}
+    $("start-button").addEventListener("click",start);$("restart-button").addEventListener("click",start);$("next-button").addEventListener("click",next);document.querySelectorAll(".answer").forEach(b=>b.addEventListener("click",answer));updateBest();
+  </script>
+</body>
+</html>
